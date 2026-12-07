@@ -94,4 +94,5 @@ Tests use package `testing`, which needs no installation, so setup adds no test 
 - A test setup already in use (package `testing` with `testify`, `gomega`, `gotestsum`, or `go test` wrappers in a Makefile or CI) covers testing; keep it and run it with its own invocation. `testifylint` reports misuse of `testify` in the `recommended` variant.
 
 ## Standards notes
+
 Follow Recording the toolchain in `references/toolchains.md`. Authorities: golangci-lint (`.golangci.yml`) for formatting and linting, the Go compiler for type checking, and package `testing`. Documentation-comment sentence: Documentation comments use `//` comments directly above the declaration.

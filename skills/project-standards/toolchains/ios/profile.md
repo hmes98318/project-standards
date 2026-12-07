@@ -2,7 +2,7 @@
 
 ## Detection
 
-An Xcode project (`.xcodeproj` or `.xcworkspace`) whose build settings target the iOS SDK (`SDKROOT = iphoneos`), with Swift sources. This platform profile extends the [`swift`](../swift/profile.md) profile: apply that profile in the same variant first, then this profile's additions, and use this profile's Commands instead of the Swift ones.
+An Xcode project (`.xcodeproj` or `.xcworkspace`) whose build settings target the iOS SDK (`SDKROOT = iphoneos`, or `iphoneos` in `SUPPORTED_PLATFORMS` for a multiplatform target), with Swift sources. This platform profile extends the [`swift`](../swift/profile.md) profile: apply that profile in the same variant first, then this profile's additions, and use this profile's Commands instead of the Swift ones.
 
 ## Variants
 
@@ -39,9 +39,9 @@ Replace `<scheme>` with the application's main scheme, add `-workspace` or `-pro
 | --- | --- |
 | `format` | `swift format --in-place --recursive Sources Tests` |
 | `lint` | `swift format lint --strict --recursive Sources Tests` |
-| `typecheck` | `xcodebuild build -scheme <scheme> -destination 'generic/platform=iOS Simulator' -quiet` |
+| `typecheck` | `xcodebuild build-for-testing -scheme <scheme> -destination 'generic/platform=iOS Simulator' -quiet` |
 | `test` | `xcodebuild test -scheme <scheme> -destination 'platform=iOS Simulator,name=<device>,OS=latest' -quiet` |
-| `verify` | `swift format lint --strict --recursive Sources Tests && xcodebuild build -scheme <scheme> -destination 'generic/platform=iOS Simulator' -quiet` |
+| `verify` | `swift format lint --strict --recursive Sources Tests && xcodebuild build-for-testing -scheme <scheme> -destination 'generic/platform=iOS Simulator' -quiet` |
 
 ## Import order
 
@@ -71,7 +71,7 @@ Imports follow the Swift profile's Import order for the same variant.
 
 - Projects still on the Swift 5 language mode: keep `SWIFT_STRICT_CONCURRENCY = complete`; under the Swift 6 language mode it is already implied and may stay.
 - Projects with Objective-C sources: `GCC_TREAT_WARNINGS_AS_ERRORS` applies to them; keep it.
-- Projects that use Swift macros or package plugins: add `-skipMacroValidation` and `-skipPackagePluginValidation` to the `xcodebuild` commands in CI only.
+- Projects that use Swift macros or package plugins: Xcode asks the user to trust them once, and until then the `xcodebuild` commands fail with a validation error. Report it; add `-skipMacroValidation` and `-skipPackagePluginValidation` only to CI commands, which setup does not edit.
 - UIKit apps and apps that support iOS versions before 17: drop the `@Observable` part of the view-state rule.
 - Targets with script build phases, such as CocoaPods, SwiftGen, or Crashlytics: `ENABLE_USER_SCRIPT_SANDBOXING = YES` breaks scripts that read or write outside their declared inputs and outputs; declare them, or set it to `NO` for those targets and report it.
 
@@ -82,4 +82,5 @@ Imports follow the Swift profile's Import order for the same variant.
 - An existing test framework or runner stays: XCTest and XCUITest suites, and an existing `.xctestplan` used with `-testPlan`.
 
 ## Standards notes
+
 Follow Recording the toolchain in `references/toolchains.md`. Authorities: the Swift profile's, plus `Standards.xcconfig` and `xcodebuild` for compiler checks and type checking, with `Standards.xcconfig` recorded only when it was attached to the targets, and `xcodebuild test` for tests. The Style rules are the Swift profile's followed by this profile's for the variant. The documentation-comment sentence is the Swift profile's.

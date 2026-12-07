@@ -14,13 +14,13 @@ docs/standards/
 
 ## Agent Routing
 
-`AGENTS.md` is the canonical instruction layer, because agents read it on every task. The root file holds the repository-wide hard constraints, the development-documentation rules, instruction precedence, and the commit policy, and it routes the agent to the standards that apply. It also lists the commands that verify a change when the repository root is itself the application. When an application is not the repository root, its own `AGENTS.md` routes only the standards of that application and holds that application's verification commands and baseline exceptions. Keeping the files short lets them stay readable as the project grows, with the detail in the standards they point to.
+`AGENTS.md` is the canonical instruction layer, because agents read it on every task. The root file holds the repository-wide hard constraints, the development-documentation rules, instruction precedence, and the commit policy, and it routes the agent to the standards that apply. It also lists the commands that verify a change when the repository root is itself the application. When an application is not the repository root, its own `AGENTS.md` routes only the standards of that application and holds that application's verification commands and baseline exceptions.
 
 With Claude Code support enabled, each `CLAUDE.md` is a thin adapter that imports the `AGENTS.md` beside it instead of repeating its content, so the instructions exist once.
 
 ## Fixed Baseline
 
-`common/development-guidelines.md` is the repository-wide engineering baseline. It is always identical to the copy bundled with the skill and is replaced on every setup run, which keeps the baseline comparable across repositories. To relax or replace one of its rules, ask for an exception. The skill records it in the `AGENTS.md` of the repository or of one application, where it takes precedence over the baseline for that scope; the baseline file itself is never edited.
+`common/development-guidelines.md` is the repository-wide engineering baseline. It is always identical to the copy bundled with the skill and is replaced on every setup run, which keeps the baseline comparable across repositories. A project that needs a different rule asks for an [exception](design-principles.md#fixed-baseline-with-recorded-exceptions) instead of editing the file.
 
 ## Application Standards
 
@@ -42,4 +42,4 @@ For documentation-only repositories:
 - `writing-style.md`: writing, structure, terminology, and formatting conventions.
 - `testing.md`: linting, link checking, documentation builds, and other validation.
 
-Standards contain durable rules only. Descriptions of the current architecture, change history, and other project documentation stay in their own source-of-truth documents, which the standards reference instead of copying.
+Standards contain durable rules only, as [Design Principles](design-principles.md#durable-rules-not-project-state) explains.

@@ -238,7 +238,8 @@ def _walk_repository(
                 truncated.append(True)
             dirs[:] = []
 
-        yield directory, files, xcode_bundles
+        dirs.sort()
+        yield directory, sorted(files), sorted(xcode_bundles)
 
 
 def _read_package_json(path: pathlib.Path) -> dict[str, Any]:
@@ -331,14 +332,24 @@ def _owning_directory(directory: str, candidates: list[str]) -> str:
 
 
 def _is_ios_project(bundle: pathlib.Path) -> bool:
-    """Returns whether an Xcode project builds for the iOS SDK."""
+    """Returns whether an Xcode project builds for the iOS SDK.
+
+    Multiplatform targets set `SDKROOT = auto` and list the iOS SDK in
+    `SUPPORTED_PLATFORMS`.
+    """
     try:
         text = (bundle / "project.pbxproj").read_text(
             encoding="utf-8", errors="ignore"
         )
     except OSError:
         return False
-    return re.search(r"SDKROOT\s*=\s*iphoneos\s*;", text) is not None
+    return (
+        re.search(r"SDKROOT\s*=\s*iphoneos\s*;", text) is not None
+        or re.search(
+            r"SUPPORTED_PLATFORMS\s*=\s*\"?[^;\"]*\biphoneos\b", text
+        )
+        is not None
+    )
 
 
 def _in_flutter_host(directory: str, flutter_roots: list[str]) -> bool:
@@ -434,8 +445,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--max-depth",
         type=int,
-        default=8,
-        help="maximum directory depth to inspect (default: 8)",
+        default=16,
+        help="maximum directory depth to inspect (default: 16)",
     )
     args = parser.parse_args()
 

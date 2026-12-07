@@ -83,7 +83,7 @@ Both variants forbid wildcard imports and remove unused ones.
 
 ## Adaptation points
 
-- Groovy build scripts (`build.gradle`): write the same configuration in Groovy syntax, and target `*.gradle` files in place of `kotlinGradle`.
+- Groovy build scripts (`build.gradle`): write the same configuration in Groovy syntax and omit the `kotlinGradle` block, because ktlint does not format Groovy.
 - Multi-project builds: apply the fragment in each Kotlin subproject, or in the convention plugin the build already uses for shared configuration.
 - Android modules: compile task names include the variant, for example `compileDebugKotlin`; use them in `lint` and `verify`.
 - Kotlin Multiplatform modules: use the `compileKotlin<Target>` task of each target in `lint` and `verify`.
@@ -98,4 +98,5 @@ Both variants forbid wildcard imports and remove unused ones.
 - An existing test framework or runner (JUnit 4, Kotest, TestNG) stays; add JUnit 6 only when none exists.
 
 ## Standards notes
+
 Follow Recording the toolchain in `references/toolchains.md`. Authorities: ktlint through Spotless with the `.editorconfig` code style, and Kotlin compiler warnings as errors, for formatting and linting; the Kotlin compiler for type checking; and JUnit. Documentation-comment sentence: Documentation comments use KDoc `/** ... */` blocks.

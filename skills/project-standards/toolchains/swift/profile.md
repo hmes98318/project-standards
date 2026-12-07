@@ -38,9 +38,9 @@ Replace `Sources Tests` with the application's Swift source directories.
 | --- | --- |
 | `format` | `swift format --in-place --recursive Sources Tests` |
 | `lint` | `swift format lint --strict --recursive Sources Tests` |
-| `typecheck` | `swift build` for packages; `xcodebuild build -scheme <scheme>` for Xcode projects |
+| `typecheck` | `swift build --build-tests` for packages; `xcodebuild build-for-testing -scheme <scheme>` for Xcode projects |
 | `test` | `swift test --parallel` for packages; `xcodebuild test -scheme <scheme> -destination <destination>` for Xcode projects |
-| `verify` | `swift format lint --strict --recursive Sources Tests && swift build` |
+| `verify` | `swift format lint --strict --recursive Sources Tests && swift build --build-tests` |
 
 ## Import order
 
@@ -75,8 +75,8 @@ Both variants sort imports with the `OrderedImports` rule into groups separated 
 
 ## Adaptation points
 
-- Xcode projects: replace `swift build` with the `xcodebuild build` command for the application's main scheme, and set the source directories to the project's Swift source groups.
-- An application whose existing sources consistently use the other indentation width: set `indentation.spaces` and `tabWidth` to match.
+- Xcode projects: replace `swift build --build-tests` with the `xcodebuild build-for-testing` command for the application's main scheme, and set the source directories to the project's Swift source groups.
+- `recommended` with existing sources that consistently use two spaces: set `indentation.spaces` and `tabWidth` to match. `google` keeps the guide's two spaces. Existing sources with another width fail `lint` until `format` runs: report it.
 - A swift-format older than the template's that rejects an unknown rule: remove that rule from `rules`.
 - `google` with the `None` code-comment policy: set `AllPublicDeclarationsHaveDocumentation`, `BeginDocumentationCommentWithOneLineSummary`, and `ValidateDocumentationComments` to `false`, and drop the documentation Style rule.
 - `google` is stricter than the guide on force unwraps, force casts, `try!`, and implicitly unwrapped optionals: `NeverForceUnwrap`, `NeverUseForceTry`, and `NeverUseImplicitlyUnwrappedOptionals` reject them even where the guide allows a commented exception (test code and `@IBOutlet` are exempt). An application that needs the exception sets `NeverForceUnwrap` and `NeverUseForceTry` to `false` and adds the Style rule "Explain in a comment why a force unwrap, force cast, or `try!` cannot fail."
@@ -88,4 +88,5 @@ Both variants sort imports with the `OrderedImports` rule into groups separated 
 - An existing test framework or runner stays: XCTest suites, Quick, and Nimble. Write new tests with Swift Testing.
 
 ## Standards notes
+
 Follow Recording the toolchain in `references/toolchains.md`. Authorities: swift-format (`.swift-format`) for formatting and linting, the Swift compiler for type checking, and Swift Testing with `swift test`. Documentation-comment sentence: Documentation comments use `///` Markdown comments.

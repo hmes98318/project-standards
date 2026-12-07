@@ -70,9 +70,10 @@ Pure Dart packages replace `flutter` with `dart` in `lint`, `test`, and `verify`
 
 ## Existing tooling
 
-- An existing `analysis_options.yaml` covers linting and type checking; keep it. A different lint package, such as `very_good_analysis`, stays.
+- An existing `analysis_options.yaml` covers linting and type checking; keep it, except the stock file that `flutter create` and `dart create` write, which activates nothing beyond an `include` of `package:flutter_lints/flutter.yaml` or `package:lints/recommended.yaml` (its `linter` rules are all commented out): the template replaces it. A different lint package, such as `very_good_analysis`, stays.
 - `dart format` is always the formatter; existing `formatter` settings in `analysis_options.yaml` stay.
 - An existing test framework or runner stays, including `mockito` with its generated mocks and `package:test`. Add `mocktail` only when a test needs a mock.
 
 ## Standards notes
+
 Follow Recording the toolchain in `references/toolchains.md`. Authorities: `dart format` with default settings for formatting, the Dart analyzer (`analysis_options.yaml`) for linting and type checking, and `flutter test`. Documentation-comment sentence: Documentation comments use `///` comments.

@@ -93,4 +93,5 @@ Both formatters write all static imports in one block, then all non-static impor
 - An existing test framework or runner (JUnit 4, JUnit 5, TestNG) stays; add JUnit 6 only when none exists.
 
 ## Standards notes
+
 Follow Recording the toolchain in `references/toolchains.md`. Authorities: the formatter through Spotless, Error Prone, and `javac` warnings as errors, configured in the build file, for formatting and linting; the Java compiler for type checking; and JUnit. Documentation-comment sentence: Documentation comments use Javadoc `/** ... */` blocks.

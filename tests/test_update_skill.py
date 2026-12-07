@@ -74,7 +74,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
 
     def _respond(self) -> None:
         release = self.server.release
-        release.requests.append((self.command, self.path))
+        release.requests.append(self.path)
         release.headers.append(
             {name.lower(): value for name, value in self.headers.items()})
         base = f'http://127.0.0.1:{self.server.server_address[1]}'
@@ -101,11 +101,9 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             self.send_response(404)
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
-        if self.command == 'GET':
-            self.wfile.write(body)
+        self.wfile.write(body)
 
     do_GET = _respond  # pylint: disable=invalid-name
-    do_HEAD = _respond  # pylint: disable=invalid-name
 
 
 class _ReleaseServer:
@@ -114,7 +112,7 @@ class _ReleaseServer:
     def __init__(self) -> None:
         self.latest_tag: str | None = None
         self.archives: dict[str, bytes] = {}
-        self.requests: list[tuple[str, str]] = []
+        self.requests: list[str] = []
         self.headers: list[dict[str, str]] = []
         self._server = http.server.ThreadingHTTPServer(
             ('127.0.0.1', 0), _Handler)
@@ -128,7 +126,7 @@ class _ReleaseServer:
         self._server.server_close()
 
     def count(self, prefix: str) -> int:
-        return sum(1 for _, path in self.requests if path.startswith(prefix))
+        return sum(1 for path in self.requests if path.startswith(prefix))
 
 
 class UpdateSkillTest(unittest.TestCase):
@@ -294,12 +292,12 @@ class UpdateSkillTest(unittest.TestCase):
 
         self.run_script(installed)
 
-        # The lookup follows the redirect with HEAD (no release page body is
-        # transferred), then the archive is downloaded.
+        # The lookup follows the redirect to the release page, then the
+        # archive is downloaded.
         self.assertEqual(
             self.server.requests,
-            [('HEAD', '/releases/latest'), ('HEAD', '/releases/tag/v0.5.0'),
-             ('GET', '/archive/v0.5.0.zip')])
+            ['/releases/latest', '/releases/tag/v0.5.0',
+             '/archive/v0.5.0.zip'])
         for headers in self.server.headers:
             self.assertEqual(headers.get('cache-control'), 'no-cache')
             self.assertEqual(headers.get('pragma'), 'no-cache')
@@ -318,7 +316,7 @@ class UpdateSkillTest(unittest.TestCase):
         self.assertEqual(result['latest'], '0.5.0')
         self.assertEqual(self.read_cache()['last_check']['source'], 'redirect')
         self.assertEqual(
-            [path for _, path in self.server.requests],
+            self.server.requests,
             ['/moved/releases/latest', '/releases/latest',
              '/releases/tag/v0.5.0'])
 

@@ -94,4 +94,5 @@ In Microsoft Testing Platform mode, `dotnet test` takes a solution or project th
 - An existing `coverlet.collector`, `coverlet.msbuild`, or `Microsoft.Testing.Extensions.CodeCoverage` reference covers coverage. Keep it, and do not combine `coverlet.collector` with a Microsoft Testing Platform runner.
 
 ## Standards notes
+
 Follow Recording the toolchain in `references/toolchains.md`. Authorities: `dotnet format` with `.editorconfig` for formatting, the .NET analyzers configured in `Directory.Build.props` and `.editorconfig` for linting, the C# compiler for type checking, and xUnit.net or the existing test framework. Documentation-comment sentence: Documentation comments use XML documentation comments (`///`).

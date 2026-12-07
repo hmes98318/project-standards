@@ -14,11 +14,11 @@ An application uses one profile for every language with source files in it, not 
 
 ## How a Profile Is Applied
 
-The skill offers a profile only for concerns that have no enforced tooling, and tooling the repository already enforces always stays. Applying a profile:
+The skill offers a profile only for concerns that have no enforced tooling. Applying a profile:
 
 1. copies the configuration templates of the chosen variant, changing only the points each profile marks as adaptable;
 2. adds the development dependencies the application does not declare, resolved to the latest stable releases through the package manager so that no version is typed from memory;
-3. records the `format`, `verify`, and `test` commands in the application's `AGENTS.md`;
+3. records the `format`, `verify`, and `test` commands in the application's `AGENTS.md`, and for TypeScript also adds them as `package.json` scripts;
 4. runs `verify` and reports any failures in existing code, without changing application source and without weakening a rule.
 
-A test framework is added only when the testing policy requires tests and the application has none. Setup installs no SDKs or tools outside the project; when one is missing, it reports the tool with its install command and does not run `verify`.
+A test framework is added only when the testing policy requires tests and the application has none. Setup installs only the project's development dependencies and the toolchain components a profile lists, such as the Rust `rustfmt` and `clippy` components. It never installs SDKs or global tools; when one is missing, it reports the tool with its install command and does not run `verify`.

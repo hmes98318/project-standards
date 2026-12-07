@@ -15,10 +15,10 @@ Each run does the following:
   4. Compares the installed version with the version stamp in the repository's
      root AGENTS.md. This step is offline.
 
-The latest-release lookup is a lightweight HEAD request to
-`.../releases/latest`. Redirects are followed automatically, including those
-caused by a renamed or moved repository, and the final URL names the release
-tag. If that fails, the script falls back to `git ls-remote --tags`.
+The latest-release lookup requests `.../releases/latest`. Redirects are
+followed automatically, including those caused by a renamed or moved
+repository, and the final URL names the release tag; the response body is not
+read. If that fails, the script falls back to `git ls-remote --tags`.
 
 Cache file (JSON): `project-standards/update-check.json` under
 `$XDG_CACHE_HOME` (or `~/.cache`) on macOS and Linux, and under
@@ -281,9 +281,8 @@ def _save_cache(path: pathlib.Path, cache: dict[str, Any]) -> None:
 def _tag_from_redirect(url: str, timeout: float) -> str:
     """Returns the latest release tag named by the redirect of `url`.
 
-    A HEAD request is made and redirects are followed automatically, so a
-    renamed or moved repository (which adds a hop) still resolves. HEAD is
-    kept across redirects, so no release page body is transferred.
+    Redirects are followed automatically, so a renamed or moved repository
+    (which adds a hop) still resolves. The response body is never read.
 
     Args:
       url: The `.../releases/latest` URL.
@@ -292,8 +291,7 @@ def _tag_from_redirect(url: str, timeout: float) -> str:
     Raises:
       UpdateError: If the request fails or the final URL names no tag.
     """
-    request = urllib.request.Request(
-        url, method='HEAD', headers=_REQUEST_HEADERS)
+    request = urllib.request.Request(url, headers=_REQUEST_HEADERS)
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             final_url = response.geturl()

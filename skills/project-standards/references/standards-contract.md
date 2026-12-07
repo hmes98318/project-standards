@@ -26,7 +26,7 @@ CLAUDE.md                               # optional; imports @AGENTS.md
 
 - Root `AGENTS.md` defines repository-wide routing, hard constraints, repository-wide baseline exceptions, development-documentation rules, instruction precedence, commit policy, and the verification commands of an application at the repository root. Scoped `<application>/AGENTS.md` files route only the standards applicable to their application and hold that application's baseline exceptions and verification commands.
 - `<docs-root>/standards/common/development-guidelines.md` is the fixed repository-wide engineering baseline and must exactly mirror `templates/common/development-guidelines.md` (see Fixed Content). `common/` otherwise holds only rules that truly apply across all application scopes and technology stacks; a rule shared only because applications currently use the same implementation stays application-scoped.
-- Language-, framework-, platform-, and tool-specific rules belong to the owning application scope. Match a standards directory name to its application directory name when practical.
+- Language-, framework-, platform-, and tool-specific rules belong to the owning application scope. Match a standards directory name to its application directory name when practical; for an application at the repository root, use the project name in lowercase kebab-case, such as `shop-app`.
 - Toolchain configuration, such as formatter, linter, and type-checker configuration files, lives in the application directory where the tools read it, not in the standards tree.
 - Create only the application scopes and standards the repository and current requirements need.
 

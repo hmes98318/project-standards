@@ -114,4 +114,5 @@ A type-only import sorts into the same group as value imports from the same sour
 - An existing test framework or runner, such as Vitest, Jest, Mocha, or `node:test`, stays: its script is the `test` command, and no second runner is added.
 
 ## Standards notes
+
 Follow Recording the toolchain in `references/toolchains.md`. Authorities: Prettier (`.prettierrc.json`) for formatting, ESLint with typescript-eslint (`eslint.config.mjs`) for linting, strict TypeScript (`tsconfig.json`) for type checking, and the application's test framework. Documentation-comment sentence: Documentation comments use JSDoc `/** ... */` blocks.

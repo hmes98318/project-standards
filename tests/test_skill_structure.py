@@ -286,6 +286,41 @@ class InspectorToolchainTest(unittest.TestCase):
         self.assertNotIn('go', [item['profile'] for item in
                                 shallow['toolchain_profiles'].get('service', [])])
 
+    def test_deep_package_paths_are_inspected_by_default(self) -> None:
+        evidence = self._inspect({
+            'apps/android/settings.gradle.kts': '',
+            'apps/android/app/build.gradle.kts': '',
+            'apps/android/app/src/main/AndroidManifest.xml': '<manifest/>',
+            'apps/android/app/src/main/kotlin/com/example/shop/ui/Home.kt': '',
+        })
+        self.assertFalse(evidence['max_depth_reached'])
+        self.assertEqual(
+            [item['profile']
+             for item in evidence['toolchain_profiles']['apps/android/app']],
+            ['android', 'kotlin'])
+
+    def test_multiplatform_xcode_targets_count_as_ios(self) -> None:
+        evidence = self._inspect({
+            'Multi.xcodeproj/project.pbxproj': (
+                'SDKROOT = auto;\n'
+                'SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";'),
+            'App.swift': '',
+        })
+        self.assertEqual(
+            [item['profile'] for item in evidence['toolchain_profiles']['.']],
+            ['ios', 'swift'])
+
+    def test_paths_are_posix_and_evidence_does_not_depend_on_walk_order(self) -> None:
+        evidence = self._inspect({
+            'app/build.gradle.kts': '',
+            'app/src/main/AndroidManifest.xml': '<manifest/>',
+            'app/src/debug/AndroidManifest.xml': '<manifest/>',
+            'app/src/main/kotlin/Main.kt': '',
+        })
+        android = evidence['toolchain_profiles']['app'][0]
+        self.assertEqual(android['evidence'], 'app/src/debug/AndroidManifest.xml')
+        self.assertNotIn('\\', json.dumps(evidence))
+
     def test_tooling_evidence_covers_profile_configuration_files(self) -> None:
         evidence = self._inspect({
             'package.json': '{"name": "x", "prettier": {}, "eslintConfig": {}}',

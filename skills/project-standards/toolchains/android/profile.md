@@ -16,7 +16,7 @@ An Android Gradle module with an `AndroidManifest.xml`, applying `com.android.ap
 | Variant | Concern | Tool | Template | Target |
 | --- | --- | --- | --- | --- |
 | both | Kotlin formatting, linting, and compiler warnings | the `kotlin` profile in the same variant | see that profile | see that profile |
-| both | Android linter | Android Lint, warnings as errors, dependencies checked | `shared/lint.gradle.fragment.kts` | each Android module's `build.gradle.kts` (merge) |
+| both | Android linter | Android Lint, warnings as errors, dependencies checked, and the checks that compare against the newest release disabled | `shared/lint.gradle.fragment.kts` | each Android module's `build.gradle.kts` (merge) |
 | both | ktlint for Compose | `.editorconfig` setting that exempts `@Composable` functions from ktlint's function naming | `shared/editorconfig` | `.editorconfig` (merge) |
 | both | Spotless targets | Kotlin sources under Android source sets, which Spotless does not detect | `shared/spotless.gradle.fragment.kts` | each Android module's `build.gradle.kts` (merge) |
 | `recommended` | Compose linter | Slack compose-lints, run by Android Lint | `recommended/compose-lint.gradle.fragment.kts` | each Android module's `build.gradle.kts` (merge) |
@@ -38,11 +38,11 @@ Use the Gradle wrapper (`./gradlew`). Replace `Debug` with the application's dev
 | --- | --- |
 | `format` | `./gradlew spotlessApply` |
 | `lint` | `./gradlew spotlessCheck lintDebug` |
-| `typecheck` | `./gradlew compileDebugKotlin` |
+| `typecheck` | `./gradlew compileDebugUnitTestKotlin` |
 | `test` | `./gradlew testDebugUnitTest` |
-| `verify` | `./gradlew spotlessCheck lintDebug` |
+| `verify` | `./gradlew spotlessCheck lintDebug compileDebugUnitTestKotlin` |
 
-Android Lint compiles the variant it checks, so `verify` also type-checks. Instrumented tests (`connectedDebugAndroidTest`) and Compose UI tests need a device or emulator and are not part of these commands. `test` runs the application's existing test runner.
+Android Lint compiles the variant's main sources but not its tests, so `verify` adds the unit-test compile, which also compiles the main sources. Instrumented tests (`connectedDebugAndroidTest`) and Compose UI tests need a device or emulator and are not part of these commands. `test` runs the application's existing test runner.
 
 ## Import order
 
@@ -82,7 +82,7 @@ Imports follow the Kotlin profile's Import order for the same variant.
 - Robolectric, only when a test needs Android classes: add `testOptions { unitTests { isIncludeAndroidResources = true } }` and the `org.robolectric:robolectric` test dependency. MockK or Mockito only for boundaries that cannot be faked.
 - Library modules: keep `checkDependencies = true` only in the application module, which then checks its library dependencies.
 - Adopting in an existing app with many Lint findings: report the findings. Create a Lint baseline (`baseline = file("lint-baseline.xml")` and `./gradlew lintDebug -Dlint.baselines.continue=true`) only when the user approves it.
-- Android Gradle Plugin older than 9: keep the `org.jetbrains.kotlin.android` plugin the module already applies; the Kotlin profile's `kotlin { compilerOptions { ... } }` block works unchanged.
+- Android Gradle Plugin older than 9: keep the `org.jetbrains.kotlin.android` plugin the module already applies; the Kotlin profile's `kotlin { compilerOptions { ... } }` block works unchanged. For the `recommended` variant, when `lintDebug` reports "Library lint checks reference invalid APIs" for `compose-lint-checks`, the release was built for a newer Android Lint than the plugin's: use the newest earlier release that does not report it (AGP 8.13 accepts 1.5.5 but not 1.6.0).
 
 ## Existing tooling
 
@@ -91,4 +91,5 @@ Imports follow the Kotlin profile's Import order for the same variant.
 - An existing test framework or runner (JUnit 4, Robolectric, Kotest) stays.
 
 ## Standards notes
+
 Follow Recording the toolchain in `references/toolchains.md`. Authorities: the Kotlin profile's, plus Android Lint, configured in the module build files, for linting, and JUnit. The Style rules are the Kotlin profile's followed by this profile's for the variant. The documentation-comment sentence is the Kotlin profile's.

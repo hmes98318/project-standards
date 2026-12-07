@@ -91,4 +91,5 @@ rustfmt sorts `use` declarations alphabetically within each group of consecutive
 - An existing coverage tool, such as `cargo-tarpaulin`, covers coverage. Keep it.
 
 ## Standards notes
+
 Follow Recording the toolchain in `references/toolchains.md`. Authorities: rustfmt (default settings in `recommended`, `rustfmt.toml` in `google`) for formatting, Clippy with the `[lints]` table in `Cargo.toml` for linting, the Rust compiler through Clippy for type checking, and Cargo's test framework or the existing test runner. Documentation-comment sentence: Documentation comments use `///` for items and `//!` for modules and crates.

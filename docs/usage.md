@@ -1,12 +1,6 @@
 # Usage
 
-The skill is used by asking the agent, inside the target repository, to create or update its standards:
-
-```text
-Use project-standards SKILL to create or update the development standards for this repository.
-```
-
-The skill first reads the repository: its manifests and source layout, any existing standards and `AGENTS.md` files, and the formatter, linter, and compiler configuration in use. It then asks one compact batch of questions about the decisions it cannot infer from that evidence. Items left unanswered take the defaults shown with each question.
+The skill is used by asking the agent, inside the target repository, to create or update its standards, with the prompt given in the [README](../README.md#usage). It first reads the repository: its manifests and source layout, any existing standards and `AGENTS.md` files, and the formatter, linter, and compiler configuration in use. It then asks one compact batch of questions about the decisions it cannot infer from that evidence. Items left unanswered take the defaults shown with each question.
 
 ## Creating and Updating Standards
 
@@ -25,7 +19,7 @@ The skill asks only about settings it cannot infer from the repository.
 | Documentation root | `docs/` |
 | Language of development documentation | `en-US` |
 | Git commit message language | `en-US` |
-| Claude Code `CLAUDE.md` adapters | `No` (kept if already in use) |
+| Claude Code `CLAUDE.md` adapters | `No`; `Yes` when `.claude/` or a `CLAUDE.md` without an adapter shows Claude Code in use; kept without asking when already enabled |
 | Toolchain profile | `Apply` in create mode, `Skip` in update mode |
 | Coding style | `Recommended` where a toolchain profile exists, otherwise `Automatic`; overridable per application |
 | [Code-comment policy](../skills/project-standards/references/setup-workflow.md#code-comment-policy) | `Full` (or `Concise`, `None`, `Custom`) |

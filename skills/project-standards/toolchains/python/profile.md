@@ -95,4 +95,5 @@ Both variants sort imports with Ruff's isort rules (`I`) into blank-line-separat
 - A test framework or runner already in use (`pytest`, `unittest`, or `tox` and `nox` test environments) covers testing; keep it and run it with its own invocation.
 
 ## Standards notes
+
 Follow Recording the toolchain in `references/toolchains.md`. Authorities: Ruff (`ruff.toml`) for formatting and linting, strict mypy (`mypy.ini`) for type checking, and pytest or the application's test framework. Documentation-comment sentence: Documentation comments use triple-quoted docstrings.

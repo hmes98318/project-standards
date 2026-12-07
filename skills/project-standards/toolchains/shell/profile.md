@@ -91,4 +91,5 @@ Shell has no imports, so the placement of `source` lines is a Style rule.
 - An existing shell test framework or runner, such as Bats, ShellSpec, or shunit2, stays: its invocation is the `test` command, and Bats is not added.
 
 ## Standards notes
+
 Follow Recording the toolchain in `references/toolchains.md`. Authorities: shfmt (`.editorconfig`) for formatting, ShellCheck (`.shellcheckrc`) for linting, no type checker, and Bats or the application's test framework. Documentation-comment sentence: Documentation comments use `#` comments.

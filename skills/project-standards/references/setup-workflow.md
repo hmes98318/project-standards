@@ -4,7 +4,7 @@ Create or update the repository's project standards and agent routing. Read `ref
 
 ## 1. Inspect the repository
 
-Scan the current working directory. Use `scripts/inspect_project.py` when available, then inspect relevant files directly.
+Scan the current working directory. Use `scripts/inspect_project.py` when available, then inspect relevant files directly. When its `max_depth_reached` is true, inspect the deeper directories directly or run it again with a larger `--max-depth`.
 
 Identify:
 
@@ -172,6 +172,7 @@ Bring the Fixed Content to the installed version in both modes. Copy `templates/
 Use `templates/root/AGENTS.md`, `templates/root/scoped-AGENTS.md`, and `templates/root/CLAUDE.md` as structural templates. In both modes, write the template's Documentation Skill Prerequisite, Development Documentation, and Commits sections into root `AGENTS.md` with placeholders resolved, replacing any older wording even when nothing else in the file changes. Omit any other template section or list that would have no content, such as Hard Constraints or Scope-Specific Instructions, instead of filling it with placeholder text such as "None".
 
 - Resolve `{{SKILL_VERSION}}` to the installed `metadata.version`, producing `<!-- project-standards: X.Y.Z -->` near the top of root `AGENTS.md`. In update mode, refresh the stamp only after the standards match the installed version.
+- Resolve `{{APPLICATION_ROUTING}}` to one bullet per non-root application, naming its scoped `AGENTS.md` and the paths it governs. When the repository root is itself the application, no scoped file exists: replace the template's "For application-specific changes" sentence and the placeholder with `The <application> application is the repository root. For changes to it, also read and follow:` (write `<application>` as the standards directory name), followed by the application's standards files, one bullet each stating when it applies.
 - Resolve `{{VERIFICATION_COMMANDS}}` to a list of the application's verification commands, as Recording the toolchain in `references/toolchains.md` describes. In root `AGENTS.md`, resolve it only when the repository root is itself the application. Omit the section when no commands exist.
 - Resolve `{{BASELINE_EXCEPTIONS}}` only from exceptions the user explicitly requested or that are already recorded, following Baseline Exceptions in the standards contract; otherwise omit the section.
 - Resolve `{{DEVELOPMENT_DOCUMENTATION_CREATION_POLICY}}` to `- Do not create new project development documentation unless the current task explicitly requires it.` only for an explicit opt-out; otherwise remove the placeholder without adding a rule.
