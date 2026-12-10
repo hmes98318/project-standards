@@ -1,0 +1,5 @@
+interface:
+  display_name: "Space Code"
+  short_description: "Tidy cramped code in a scope you name to make it easier to read"
+policy:
+  allow_implicit_invocation: false

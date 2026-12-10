@@ -33,16 +33,18 @@ jobs:
             exit 1
           fi
 
-          SKILL_VERSION="$(sed -n 's/^  version: "\(.*\)"$/\1/p' skills/project-standards/SKILL.md)"
-          if [[ -z "$SKILL_VERSION" ]]; then
-            echo "Unable to read metadata.version from SKILL.md" >&2
-            exit 1
-          fi
+          for skill in skills/*/SKILL.md; do
+            SKILL_VERSION="$(sed -n 's/^  version: "\(.*\)"$/\1/p' "$skill")"
+            if [[ -z "$SKILL_VERSION" ]]; then
+              echo "Unable to read metadata.version from $skill" >&2
+              exit 1
+            fi
 
-          if [[ "$VERSION" != "$SKILL_VERSION" ]]; then
-            echo "Release version $VERSION does not match SKILL.md version $SKILL_VERSION" >&2
-            exit 1
-          fi
+            if [[ "$VERSION" != "$SKILL_VERSION" ]]; then
+              echo "Release version $VERSION does not match $skill version $SKILL_VERSION" >&2
+              exit 1
+            fi
+          done
 
           for entry in \
             ".claude-plugin/plugin.json:.version" \

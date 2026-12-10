@@ -29,3 +29,7 @@ The common baseline is not edited per project. A project that needs a different 
 ## Documentation Describes the System as It Is
 
 Generated `AGENTS.md` rules direct agents to keep development documentation a coherent technical explanation of the current design, revised in place and reviewed before development, rather than a log of changes appended over time.
+
+## One Skill per Job
+
+The package holds one skill per job a user starts on purpose. `project-standards` creates and maintains the standards. `space-code` tidies the cramped code of existing files so that it reads better, which is a different job on different files, so it is a separate skill that only runs when invoked by name: an agent never edits code it was not asked to change, and the baseline tells it to avoid unrelated refactoring. The routes inside `project-standards`, such as creating, updating, and editing a standard, stay in one skill because they share its version check, language policy, references, and scripts, and because every generated `AGENTS.md` refers to that skill by name. Splitting them would duplicate the shared files or leave skills that depend on each other's directories, which copying installers such as `npx skills` place one by one.

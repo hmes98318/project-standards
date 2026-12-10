@@ -166,6 +166,60 @@ class SkillPathTest(unittest.TestCase):
                     self.assertTrue((_SKILL / cited.rstrip('/')).exists())
 
 
+_SKILLS = _SKILL.parent
+_ROOT = _SKILLS.parent
+
+
+def _frontmatter(skill: pathlib.Path) -> dict[str, str]:
+    text = (skill / 'SKILL.md').read_text(encoding='utf-8')
+    match = re.match(r'---\n(.*?)\n---\n', text, re.DOTALL)
+    assert match, f'{skill.name} has no frontmatter'
+    return dict(re.findall(r'^([a-z-]+): (.+)$', match.group(1), re.MULTILINE))
+
+
+class SkillPackagingTest(unittest.TestCase):
+
+    def test_every_skill_directory_names_itself(self) -> None:
+        skills = sorted(path.parent for path in _SKILLS.glob('*/SKILL.md'))
+        self.assertIn('project-standards', [skill.name for skill in skills])
+        for skill in skills:
+            with self.subTest(skill=skill.name):
+                fields = _frontmatter(skill)
+                self.assertEqual(fields.get('name'), skill.name)
+                self.assertTrue(fields.get('description'))
+
+    def test_invocation_policy_matches_between_harnesses(self) -> None:
+        for skill in sorted(path.parent for path in _SKILLS.glob('*/SKILL.md')):
+            with self.subTest(skill=skill.name):
+                user_invoked = (
+                    _frontmatter(skill).get('disable-model-invocation')
+                    == 'true')
+                metadata = (skill / 'agents' / 'openai.yaml').read_text(
+                    encoding='utf-8')
+                self.assertEqual(
+                    'allow_implicit_invocation: false' in metadata,
+                    user_invoked)
+
+    def test_every_skill_carries_the_package_version(self) -> None:
+        versions = {}
+        for skill in sorted(_SKILLS.glob('*/SKILL.md')):
+            match = re.search(r'^  version: "([^"]+)"$',
+                              skill.read_text(encoding='utf-8'), re.MULTILINE)
+            self.assertTrue(
+                match, f'{skill.parent.name} has no metadata.version')
+            versions[skill.parent.name] = match.group(1)
+        self.assertEqual(
+            set(versions.values()), {versions['project-standards']}, versions)
+
+    def test_plugin_manifests_discover_every_skill(self) -> None:
+        claude = json.loads((_ROOT / '.claude-plugin' / 'plugin.json')
+                            .read_text(encoding='utf-8'))
+        codex = json.loads((_ROOT / '.codex-plugin' / 'plugin.json')
+                           .read_text(encoding='utf-8'))
+        self.assertNotIn('skills', claude)
+        self.assertEqual(codex['skills'], './skills/')
+
+
 class InspectorToolchainTest(unittest.TestCase):
 
     def test_sources_map_to_profiles_per_application(self) -> None:

@@ -2,7 +2,7 @@
 
 [English](../README.md) · **繁體中文**
 
-`project-standards` 是一個 [Agent Skill](https://agentskills.io/)，用於建立並維護 repository 的開發標準，以及引導 coding agent 讀取這些標準的 `AGENTS.md`。
+`project-standards` 是一個 [Agent Skill](https://agentskills.io/) 套件，主要的 Skill 用於建立並維護 repository 的開發標準，以及引導 coding agent 讀取這些標準的 `AGENTS.md`。
 
 它會先讀取 repository，只詢問無法自行推斷的決策，並依各個 application 的範圍撰寫標準，讓 monorepo 中的 application 不會繼承彼此的規則。對於內建 toolchain profile 的語言，它還能設定 formatter、linter、type checker 與測試框架，讓規則由工具而不是文字說明來強制執行。
 
@@ -36,9 +36,17 @@ codex plugin add project-standards@project-standards
 Use project-standards SKILL to create or update the development standards for this repository.
 ```
 
+套件中另有 `space-code` Skill，整理指定範圍內的緊湊程式碼，提高程式碼可讀性，不改變程式碼的行為。它只在你以名稱呼叫時才會執行：
+
+```text
+/space-code src/
+```
+
+在 Codex 中以 `$space-code src/` 提及。沒有指定範圍時，Skill 會先詢問。
+
 ## 文件
 
-- [Usage](usage.md)：建立、更新與編輯標準、Skill 會詢問的設定，以及 Skill 如何保持最新。
+- [Usage](usage.md)：建立、更新與編輯標準、提高既有程式碼的可讀性、Skill 會詢問的設定，以及 Skill 如何保持最新。
 - [Generated files](generated-files.md)：Skill 產生的檔案與各檔案的內容。
 - [Toolchain profiles](toolchain-profiles.md)：內建的 formatter、linter、type checker 與測試框架設定。
 - [Design principles](design-principles.md)：標準為何以這種方式組織。
