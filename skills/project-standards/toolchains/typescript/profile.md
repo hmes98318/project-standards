@@ -8,7 +8,7 @@ A `package.json` with `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, or `
 
 | Variant | Style authority | Summary |
 | --- | --- | --- |
-| `recommended` | [typescript-eslint recommended configurations](https://typescript-eslint.io/users/configs) and Prettier defaults | Prettier defaults, ESLint with typescript-eslint `strictTypeChecked` and `stylisticTypeChecked`, sorted imports, type-only imports, strict TypeScript, Vitest for tests |
+| `recommended` | [typescript-eslint recommended configurations](https://typescript-eslint.io/users/configs) and Prettier defaults | Prettier defaults, ESLint with typescript-eslint `strictTypeChecked` and `stylisticTypeChecked`, sorted imports, type-only imports, blank lines between statements, strict TypeScript, Vitest for tests |
 | `google` | [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html) | the `recommended` toolchain with the Prettier options of Google's `gts`, plus ESLint rules for the guide's export, naming, function, class, enum, coercion, assertion, and `@ts-` comment decisions |
 
 The Google JavaScript Style Guide states that it is no longer being updated and recommends migrating to TypeScript and following the TypeScript guide, so JavaScript applications use the same variants.
@@ -18,9 +18,9 @@ The Google JavaScript Style Guide states that it is no longer being updated and 
 | Variant | Concern | Tool | Template | Target |
 | --- | --- | --- | --- | --- |
 | `recommended` | Formatter | Prettier, default options | `recommended/prettierrc.json` | `.prettierrc.json` |
-| `recommended` | Linter | ESLint with typescript-eslint, perfectionist, and `globals` for JavaScript files | `recommended/eslint.config.mjs` | `eslint.config.mjs` |
+| `recommended` | Linter | ESLint with typescript-eslint, perfectionist, `@stylistic` for blank lines between statements, and `globals` for JavaScript files | `recommended/eslint.config.mjs` | `eslint.config.mjs` |
 | `google` | Formatter | Prettier with the `gts` options | `google/prettierrc.json` | `.prettierrc.json` |
-| `google` | Linter | ESLint with typescript-eslint, perfectionist, `globals` for JavaScript files, and the Google rules | `google/eslint.config.mjs` | `eslint.config.mjs` |
+| `google` | Linter | ESLint with typescript-eslint, perfectionist, `@stylistic` for blank lines between statements, `globals` for JavaScript files, and the Google rules | `google/eslint.config.mjs` | `eslint.config.mjs` |
 | both | Formatter ignore | Prettier ignore list | `shared/prettierignore` | `.prettierignore` (merge) |
 | both | Type checker | TypeScript compiler, strict options | `shared/tsconfig.fragment.json` | `tsconfig.json` (merge) |
 | both | Test framework | Vitest, run once with `vitest run` | none | none |
@@ -29,7 +29,7 @@ The Google JavaScript Style Guide states that it is no longer being updated and 
 
 ## Install
 
-Development dependencies: `prettier`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-perfectionist`, `globals`, `typescript`. Install them in one command, and keep `typescript` within the range that the installed `typescript-eslint` declares as its peer dependency (`npm view typescript-eslint peerDependencies.typescript`): the latest `typescript` release can lie outside that range, because TypeScript 7 ships no programmatic API that typescript-eslint can use yet, so the range currently ends at the 6.0 line and the highest release inside it is the one to install. ESLint 10 requires Node.js `^20.19.0`, `^22.13.0`, or `>=24`; Vitest 5 requires Node.js `>=22.12.0`.
+Development dependencies: `prettier`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-perfectionist`, `@stylistic/eslint-plugin`, `globals`, `typescript`. Install them in one command, and keep `typescript` within the range that the installed `typescript-eslint` declares as its peer dependency (`npm view typescript-eslint peerDependencies.typescript`): the latest `typescript` release can lie outside that range, because TypeScript 7 ships no programmatic API that typescript-eslint can use yet, so the range currently ends at the 6.0 line and the highest release inside it is the one to install. ESLint 10 requires Node.js `^20.19.0`, `^22.13.0`, or `>=24`; Vitest 5 requires Node.js `>=22.12.0`.
 
 When the testing policy requires tests and none exists: `vitest`, plus `@vitest/coverage-v8` only when the user asks for coverage. Applications that use Vitest, existing or added, also install `@vitest/eslint-plugin` (see Adaptation points).
 
@@ -45,7 +45,7 @@ Run each script with the application's package manager, for example `npm run ver
 | `test` | the application's existing test runner; when the testing policy requires tests and none exists, add the script `vitest run --passWithNoTests` |
 | `verify` | `prettier --check . && eslint . && tsc --noEmit` |
 
-Prettier also formats the Markdown, JSON, YAML, and CSS files inside the application directory, except the files that `.gitignore` and `.prettierignore` list. Import order is fixed by `eslint --fix`, not by Prettier.
+Prettier also formats the Markdown, JSON, YAML, and CSS files inside the application directory, except the files that `.gitignore` and `.prettierignore` list. Import order and the blank lines between statements are fixed by `eslint --fix`, not by Prettier, which only keeps the blank lines it finds.
 
 ## Import order
 
@@ -93,7 +93,7 @@ A type-only import sorts into the same group as value imports from the same sour
 ## Adaptation points
 
 - JavaScript-only applications without a `tsconfig.json`: keep the template and the `typescript-eslint` and `typescript` dependencies unchanged, because typescript-eslint also lints JavaScript files; do not merge the tsconfig fragment, and drop `typecheck` and the `tsc` part of `verify`.
-- Applications that use Node.js, DOM, or other ambient types: list them in `compilerOptions.types` of the merged tsconfig, for example `"types": ["node"]`; TypeScript 6 and later default `types` to `[]`, and without it `node:` imports and `process` fail to type-check.
+- Applications that use Node.js, DOM, or other ambient types: list them in `compilerOptions.types` of the merged tsconfig, for example `"types": ["node"]`, and install the matching `@types/*` development dependency, for example `@types/node`, unless the application already declares it; TypeScript 6 and later default `types` to `[]`, and without it `node:` imports and `process` fail to type-check.
 - JavaScript files that run in a browser: add `globals.browser` to the `languageOptions.globals` of the JavaScript entry, next to `globals.node` for configuration files.
 - Build output directories other than `dist/`, `build/`, and `coverage/`: add them to `globalIgnores` and to `.prettierignore`.
 - Import aliases other than `@/`, `~/`, and `#`: replace the `internalPattern` entries with the application's alias patterns from its `tsconfig.json` `paths`.

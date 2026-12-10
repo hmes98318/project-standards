@@ -11,7 +11,7 @@ Each profile fixes the toolchain for one language in two variants: Recommended a
 
 | Profile | Applies to | `recommended` formatting and linting | `google` formatting and linting | Type checker | Test framework |
 | --- | --- | --- | --- | --- | --- |
-| [`typescript`](../toolchains/typescript/profile.md) | TypeScript and JavaScript on Node.js package managers | Prettier defaults; ESLint with typescript-eslint and perfectionist | Prettier with `gts` options; ESLint with the Google TypeScript rules | `tsc` | Vitest |
+| [`typescript`](../toolchains/typescript/profile.md) | TypeScript and JavaScript on Node.js package managers | Prettier defaults; ESLint with typescript-eslint, perfectionist, and `@stylistic` | Prettier with `gts` options; ESLint with the Google TypeScript rules and `@stylistic` | `tsc` | Vitest |
 | [`python`](../toolchains/python/profile.md) | Python | Ruff | Ruff at 80 columns with Google docstrings and imports | mypy | pytest |
 | [`go`](../toolchains/go/profile.md) | Go modules | golangci-lint with `gofumpt` and `gci` | golangci-lint with Google revive and staticcheck rules | `go build` | `go test` |
 | [`rust`](../toolchains/rust/profile.md) | Cargo packages and workspaces | rustfmt; Clippy `pedantic` | rustfmt with Google options; Clippy `pedantic` with `missing_docs`, `exhaustive_enums`, `exhaustive_structs`, and `undocumented_unsafe_blocks` | `cargo check` through Clippy | `cargo test` |
@@ -76,6 +76,8 @@ Apply the profile only to the concerns assigned to it under Choosing the toolcha
 3. Add the profile's commands to a task runner only when the profile's Toolchain table has a Commands row for it, as the TypeScript profile has for `package.json` scripts, using the names `format`, `lint`, `typecheck`, `test`, and `verify`. Keep existing scripts with those names when they already run the same check, and report a conflicting one instead of replacing it. Otherwise record the commands in `AGENTS.md` only. A `typecheck` command that the table marks as covered by `lint`, or as `none`, is omitted.
 4. Add nothing the profile does not list. Report other gaps, such as installed dependencies missing from `.gitignore`, in the Completion Report.
 5. Run `verify`. Do not change application source code to make it pass, and do not weaken, disable, or suppress any rule. Report the result: passing, or the failing checks with their finding counts and the command that applies automatic fixes, such as the formatter, so the user can decide.
+
+In update mode, apply steps 1, 2, and 5 only to the files the user chose to replace (setup workflow, Toolchain decision), and list them in the Completion Report.
 
 Commands follow the tools actually used. Each Commands table assumes the profile's own tool for every concern. Where existing tooling covers a concern, replace that concern's part of `format`, `lint`, `typecheck`, and `verify` with the existing tool's own check, such as its `--check` or `--diff` mode, over the same paths, and keep the other concerns' parts. When no profile applies, assemble the same commands from the existing tools only, with one check per concern and none for a concern without enforced tooling. When an existing tool has no check mode that leaves files unmodified, leave it out of `verify` and report that.
 

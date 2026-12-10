@@ -122,7 +122,9 @@ Ask for `Depth` only when `Requirement` is `Required`, and show `Dependency stra
 
 For each software application with a language that has a profile in the `references/toolchains.md` catalog (see Choosing the profiles there; an application can use several) and that lacks enforced tooling for formatting, linting, or type checking, ask whether to apply each profile, in the variant chosen for the application's coding style, to the missing concerns. Name the profile and variant, the tools it would add, and the concerns existing tooling already covers. Group applications that share a profile. Options: `Apply` / `Skip`. Default: `Apply` in create mode; `Skip` in update mode, where an established codebase may fail many new checks. Explain that applying adds configuration files and development dependencies and reports existing code that fails the new checks, without changing application source code.
 
-Do not ask when every concern already has enforced tooling or no profile matches the language. The test framework is not part of this decision: the testing policy alone decides whether one is added (Choosing the toolchain for each concern in `references/toolchains.md`).
+In update mode, also ask once per application about the configuration its profile generated earlier: list the non-`(merge)` template targets of the variant recorded in its `coding-style.md` that exist and differ from the installed templates, because a difference is either an older template or a deliberate change. Options: `Replace` / `Keep`. Default: `Keep`. Say that replacing discards the application's own changes to those files. Replacing follows Applying a profile in `references/toolchains.md` for those files only.
+
+Do not ask whether to apply a profile when every concern already has enforced tooling or no profile matches the language. The test framework is not part of this decision: the testing policy alone decides whether one is added (Choosing the toolchain for each concern in `references/toolchains.md`).
 
 ### Standard decision categories
 
@@ -139,7 +141,7 @@ Use these categories only when they are unresolved:
 6. Coding style. For applications whose language has a profile in the `references/toolchains.md` catalog, the style variant. Options: `Recommended` / `Google Style Guide`. Default: the variant the existing standards record, otherwise `Recommended`. For other applications, the coding-style authority. Default: `Automatic` (step 4). Ask once at repository level and let the user specify only application-level overrides.
 7. Code-comment policy for software applications. Ask when missing, ambiguous, or the user requests reconsideration. Options: `Full` / `Concise` / `None` / `Custom`. Default: the current explicit policy, otherwise `Full`. Use a shared policy with application overrides.
 8. Testing policy for each software application with testable behavior: which detected surfaces are `Required` or `Not required`, the depth for required surfaces, and dependency strategy only where an integration boundary makes it material.
-9. Toolchain profile for each software application that lacks enforced formatting, linting, or type checking and matches a catalog profile.
+9. Toolchain profile for each software application that lacks enforced formatting, linting, or type checking and matches a catalog profile, and in update mode whether to replace its profile templates that differ from the installed ones.
 10. Repository-wide hard constraints or application-specific conventions, only when repository evidence indicates that a material rule exists but its intended policy cannot be determined reliably.
 11. The authoritative project document, only when multiple conflicting candidates exist.
 12. The preservation destination for source-of-truth content that must move out of the standards tree, only when destination or ownership is ambiguous.
