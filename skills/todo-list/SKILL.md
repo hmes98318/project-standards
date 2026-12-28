@@ -3,7 +3,7 @@ name: todo-list
 description: Keep a project's open work in a TODO.md, in development order, with finished items removed.
 disable-model-invocation: true
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # TODO List

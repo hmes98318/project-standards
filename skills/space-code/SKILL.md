@@ -3,7 +3,7 @@ name: space-code
 description: Tidy the cramped code in a scope you name to make it easier to read, without changing what it does.
 disable-model-invocation: true
 metadata:
-  version: "0.7.0"
+  version: "0.8.0"
 ---
 
 # Space Code
