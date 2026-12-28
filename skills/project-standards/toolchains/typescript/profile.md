@@ -8,8 +8,8 @@ A `package.json` with `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, or `
 
 | Variant | Style authority | Summary |
 | --- | --- | --- |
-| `recommended` | [typescript-eslint recommended configurations](https://typescript-eslint.io/users/configs) and Prettier defaults | Prettier defaults, ESLint with typescript-eslint `strictTypeChecked` and `stylisticTypeChecked`, sorted imports, type-only imports, blank lines between statements, strict TypeScript, Vitest for tests |
-| `google` | [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html) | the `recommended` toolchain with the Prettier options of Google's `gts`, plus ESLint rules for the guide's export, naming, function, class, enum, coercion, assertion, and `@ts-` comment decisions |
+| `recommended` | [typescript-eslint recommended configurations](https://typescript-eslint.io/users/configs) and Prettier defaults | Prettier defaults, ESLint with typescript-eslint `strictTypeChecked` and `stylisticTypeChecked`, sorted imports with type-only imports last, blank lines between statements, strict TypeScript, Vitest for tests |
+| `google` | [Google TypeScript Style Guide](https://google.github.io/styleguide/tsguide.html) | the `recommended` toolchain without its type-import and named-import rules, with the Prettier options of Google's `gts`, plus ESLint rules for the guide's export, naming, function, class, enum, coercion, assertion, and `@ts-` comment decisions |
 
 The Google JavaScript Style Guide states that it is no longer being updated and recommends migrating to TypeScript and following the TypeScript guide, so JavaScript applications use the same variants.
 
@@ -18,7 +18,7 @@ The Google JavaScript Style Guide states that it is no longer being updated and 
 | Variant | Concern | Tool | Template | Target |
 | --- | --- | --- | --- | --- |
 | `recommended` | Formatter | Prettier, default options | `recommended/prettierrc.json` | `.prettierrc.json` |
-| `recommended` | Linter | ESLint with typescript-eslint, perfectionist, `@stylistic` for blank lines between statements, and `globals` for JavaScript files | `recommended/eslint.config.mjs` | `eslint.config.mjs` |
+| `recommended` | Linter | ESLint with typescript-eslint, perfectionist, `import-lite` for separate type imports, `@stylistic` for blank lines between statements, and `globals` for JavaScript files | `recommended/eslint.config.mjs` | `eslint.config.mjs` |
 | `google` | Formatter | Prettier with the `gts` options | `google/prettierrc.json` | `.prettierrc.json` |
 | `google` | Linter | ESLint with typescript-eslint, perfectionist, `@stylistic` for blank lines between statements, `globals` for JavaScript files, and the Google rules | `google/eslint.config.mjs` | `eslint.config.mjs` |
 | both | Formatter ignore | Prettier ignore list | `shared/prettierignore` | `.prettierignore` (merge) |
@@ -29,7 +29,7 @@ The Google JavaScript Style Guide states that it is no longer being updated and 
 
 ## Install
 
-Development dependencies: `prettier`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-perfectionist`, `@stylistic/eslint-plugin`, `globals`, `typescript`. Install them in one command, and keep `typescript` within the range that the installed `typescript-eslint` declares as its peer dependency (`npm view typescript-eslint peerDependencies.typescript`): the latest `typescript` release can lie outside that range, because TypeScript 7 ships no programmatic API that typescript-eslint can use yet, so the range currently ends at the 6.0 line and the highest release inside it is the one to install. ESLint 10 requires Node.js `^20.19.0`, `^22.13.0`, or `>=24`; Vitest 5 requires Node.js `>=22.12.0`.
+Development dependencies: `prettier`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-perfectionist`, `@stylistic/eslint-plugin`, `globals`, `typescript`, plus `eslint-plugin-import-lite` for the `recommended` variant only. Install them in one command, and keep `typescript` within the range that the installed `typescript-eslint` declares as its peer dependency (`npm view typescript-eslint peerDependencies.typescript`): the latest `typescript` release can lie outside that range, because TypeScript 7 ships no programmatic API that typescript-eslint can use yet, so the range currently ends at the 6.0 line and the highest release inside it is the one to install. ESLint 10 requires Node.js `^20.19.0`, `^22.13.0`, or `>=24`; Vitest 5 requires Node.js `>=22.12.0`.
 
 When the testing policy requires tests and none exists: `vitest`, plus `@vitest/coverage-v8` only when the user asks for coverage. Applications that use Vitest, existing or added, also install `@vitest/eslint-plugin` (see Adaptation points).
 
@@ -49,14 +49,25 @@ Prettier also formats the Markdown, JSON, YAML, and CSS files inside the applica
 
 ## Import order
 
-Both variants enforce the same order with `perfectionist/sort-imports`, autofixable with `eslint --fix`. Groups are separated by one blank line and sorted naturally within each group:
+Both variants enforce the order with `perfectionist/sort-imports`, autofixable with `eslint --fix`. Groups are separated by one blank line and sorted naturally within each group:
 
 1. Node.js built-in modules, with or without the `node:` prefix.
 2. External packages.
 3. Internal aliases matching `@/`, `~/`, or `#`.
 4. Parent, sibling, and index imports.
 
-A type-only import sorts into the same group as value imports from the same source. `@typescript-eslint/consistent-type-imports` requires `import type` for imports used only as types, in a separate statement.
+`@typescript-eslint/consistent-type-imports` requires type-only imports for names used only as types.
+
+- `recommended` puts type-only imports in one last group, ordered by groups 1 to 4 with no blank lines between them, and side-effect imports such as `import "reflect-metadata"` in a group before all others, in the order they were written. `import-lite/consistent-type-specifier-style` moves inline `type` names into a separate `import type` statement, and `perfectionist/sort-named-imports` sorts the names inside the braces. Prettier alone decides whether the braces span several lines.
+- `google` sorts a type-only import into the same group as value imports from the same source.
+
+After the first `eslint --fix` on existing code with the `recommended` variant, check these cases:
+
+- Side-effect imports run earlier than before. Check the ones whose order matters, such as global style sheets.
+- With `verbatimModuleSyntax`, `import { type A } from "./a"` loads the module, but the `import type` that replaces it does not. Add `import "./a"` where the module must still run.
+- A `@ts-expect-error` or `eslint-disable-next-line` comment above an import that was split covers only the value import. Repeat it above the new `import type` statement when that one needs it too.
+
+In both variants a comment directly above an import moves with it, so leave a blank line after a file header comment.
 
 ## Style rules
 

@@ -1,6 +1,7 @@
 // @ts-check
 import eslint from "@eslint/js";
 import stylistic from "@stylistic/eslint-plugin";
+import importLite from "eslint-plugin-import-lite";
 import perfectionist from "eslint-plugin-perfectionist";
 import { defineConfig, globalIgnores } from "eslint/config";
 import globals from "globals";
@@ -25,7 +26,11 @@ export default defineConfig(
     },
   },
   {
-    plugins: { "@stylistic": stylistic, perfectionist },
+    plugins: {
+      "@stylistic": stylistic,
+      "import-lite": importLite,
+      perfectionist,
+    },
     rules: {
       eqeqeq: ["error", "always", { null: "ignore" }],
       "@typescript-eslint/switch-exhaustiveness-check": "error",
@@ -49,13 +54,26 @@ export default defineConfig(
           newlinesBetween: 1,
           internalPattern: ["^@/.+", "^~/.+", "^#.+"],
           groups: [
+            "side-effect",
             "builtin",
             "external",
             "internal",
             ["parent", "sibling", "index"],
+            "type-builtin",
+            { newlinesBetween: 0 },
+            "type-external",
+            { newlinesBetween: 0 },
+            "type-internal",
+            { newlinesBetween: 0 },
+            ["type-parent", "type-sibling", "type-index"],
           ],
         },
       ],
+      "perfectionist/sort-named-imports": [
+        "error",
+        { type: "natural", order: "asc" },
+      ],
+      "import-lite/consistent-type-specifier-style": ["error", "top-level"],
       "@typescript-eslint/consistent-type-imports": [
         "error",
         { prefer: "type-imports", fixStyle: "separate-type-imports" },

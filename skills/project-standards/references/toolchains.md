@@ -11,7 +11,7 @@ Each profile fixes the toolchain for one language in two variants: Recommended a
 
 | Profile | Applies to | `recommended` formatting and linting | `google` formatting and linting | Type checker | Test framework |
 | --- | --- | --- | --- | --- | --- |
-| [`typescript`](../toolchains/typescript/profile.md) | TypeScript and JavaScript on Node.js package managers | Prettier defaults; ESLint with typescript-eslint, perfectionist, and `@stylistic` | Prettier with `gts` options; ESLint with the Google TypeScript rules and `@stylistic` | `tsc` | Vitest |
+| [`typescript`](../toolchains/typescript/profile.md) | TypeScript and JavaScript on Node.js package managers | Prettier defaults; ESLint with typescript-eslint, perfectionist, `import-lite`, and `@stylistic` | Prettier with `gts` options; ESLint with the Google TypeScript rules and `@stylistic` | `tsc` | Vitest |
 | [`python`](../toolchains/python/profile.md) | Python | Ruff | Ruff at 80 columns with Google docstrings and imports | mypy | pytest |
 | [`go`](../toolchains/go/profile.md) | Go modules | golangci-lint with `gofumpt` and `gci` | golangci-lint with Google revive and staticcheck rules | `go build` | `go test` |
 | [`rust`](../toolchains/rust/profile.md) | Cargo packages and workspaces | rustfmt; Clippy `pedantic` | rustfmt with Google options; Clippy `pedantic` with `missing_docs`, `exhaustive_enums`, `exhaustive_structs`, and `undocumented_unsafe_blocks` | `cargo check` through Clippy | `cargo test` |
