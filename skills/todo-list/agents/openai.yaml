@@ -1,0 +1,5 @@
+interface:
+  display_name: "TODO List"
+  short_description: "Keep a project's open work in TODO.md, in development order"
+policy:
+  allow_implicit_invocation: false

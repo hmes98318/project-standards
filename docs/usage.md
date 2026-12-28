@@ -26,9 +26,24 @@ It reads the repository's `AGENTS.md` and the formatter and linter configuration
 
 Review the result with `git diff HEAD -- <scope>`, which shows the blank lines. `git diff HEAD --ignore-blank-lines -- <scope>` must print nothing. The skill never adds a blank line inside a here-document or a multi-line string, which that diff cannot show, so run the project's tests before committing if the scope contains any. Commit each batch apart from feature work so that `git blame` stays useful, or add the commit to `.git-blame-ignore-revs`.
 
+## Keeping a TODO List
+
+The `todo-list` skill keeps a project's open work in one `TODO.md` at the repository root. It is optional and independent of the standards: it runs only when it is invoked by name, and setup neither installs a `TODO.md` nor mentions one in `AGENTS.md`.
+
+```text
+/todo-list
+/todo-list add CSV export for the order list
+```
+
+A plugin install namespaces the command as `/project-standards:todo-list`, and in Codex the skill is mentioned as `$todo-list`. When there is no `TODO.md`, the skill asks for the language of the file, whether to commit it to Git, and the first items, unless the request already answers them. A file that stays out of Git is added to `.gitignore`. Later runs keep the language and the Git status of the file. Without an instruction, a run checks every item against the project; with one, it changes only what was asked.
+
+The file follows a fixed [template](../skills/todo-list/templates/TODO.md). Its sections are In Progress, To Develop, To Confirm for questions that need an answer, and On Hold for work that is deliberately not scheduled, and a section without content is left out. The position of an item is its priority, so there are no priority labels. A few rules at the top of the file tell an agent that opens it without the skill how to maintain it.
+
+A finished item is deleted instead of checked off, but only when the user says it is done or the project shows that it meets its completion condition. For an item without a condition that looks finished, the skill asks first. It runs a test to check a condition only within the limits that `AGENTS.md` sets, and only when the test changes nothing outside the repository. Every run reports what it deleted, because a `TODO.md` outside Git has no history to recover an item from. Since nothing runs the skill automatically, run it after finishing work to bring the list up to date.
+
 ## Settings
 
-The skill asks only about settings it cannot infer from the repository.
+The `project-standards` skill asks only about settings it cannot infer from the repository.
 
 | Setting | Default |
 | --- | --- |
@@ -49,4 +64,4 @@ Generated `AGENTS.md` files tell agents to load the skill before editing documen
 
 The check is a Python 3 script that uses only the standard library, and a failed check never blocks the task. A skill installed through a plugin or a git checkout is not replaced in place and must be updated with the plugin manager or `git`. Setting `PROJECT_STANDARDS_NO_UPDATE` to any non-empty value disables the check.
 
-The `space-code` skill has no version check of its own and is not replaced by this update: the skills installer or the plugin manager updates it with the rest of the package.
+The `space-code` and `todo-list` skills have no version check of their own and are not replaced by this update: the skills installer or the plugin manager updates them with the rest of the package.

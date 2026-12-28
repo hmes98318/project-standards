@@ -1,4 +1,4 @@
-"""Structural tests for the project-standards skill files.
+"""Structural tests for the skill files.
 
 They check that the toolchain catalog, its profiles, and their templates stay
 consistent, that skill-relative paths cited in Markdown exist, and that the
@@ -20,6 +20,8 @@ import unittest
 
 _SKILL = (pathlib.Path(__file__).resolve().parent.parent
           / 'skills' / 'project-standards')
+_SKILLS = _SKILL.parent
+_ROOT = _SKILLS.parent
 _TOOLCHAINS = _SKILL / 'toolchains'
 _PROFILE_SECTIONS = [
     'Detection',
@@ -157,17 +159,15 @@ class ToolchainCatalogTest(unittest.TestCase):
 class SkillPathTest(unittest.TestCase):
 
     def test_cited_skill_paths_exist(self) -> None:
-        for document in sorted(_SKILL.rglob('*.md')):
-            if 'templates' in document.relative_to(_SKILL).parts:
+        for document in sorted(_SKILLS.rglob('*.md')):
+            skill = _SKILLS / document.relative_to(_SKILLS).parts[0]
+            if 'templates' in document.relative_to(skill).parts:
                 continue
             text = document.read_text(encoding='utf-8')
             for cited in _SKILL_PATH.findall(text):
-                with self.subTest(document=document.name, path=cited):
-                    self.assertTrue((_SKILL / cited.rstrip('/')).exists())
-
-
-_SKILLS = _SKILL.parent
-_ROOT = _SKILLS.parent
+                with self.subTest(skill=skill.name, document=document.name,
+                                  path=cited):
+                    self.assertTrue((skill / cited.rstrip('/')).exists())
 
 
 def _frontmatter(skill: pathlib.Path) -> dict[str, str]:

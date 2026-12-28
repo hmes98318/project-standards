@@ -36,17 +36,18 @@ In the repository where you want to create or update standards, ask the agent:
 Use project-standards SKILL to create or update the development standards for this repository.
 ```
 
-The package also contains the `space-code` skill, which tidies the cramped code in a scope you name to make it easier to read. It does not change what the code does. It runs only when you invoke it by name:
+### Optional Skills
 
-```text
-/space-code src/
-```
+These skills run only when you invoke them by name. In Codex, write `$` instead of `/`.
 
-In Codex, mention it as `$space-code src/`. Without a scope, the skill asks for one.
+- `/space-code`: tidies the cramped code in a scope you name to make it easier to read, without changing what the code does.
+- `/todo-list`: keeps the project's open work in a `TODO.md`, in development order.
+
+[Usage](docs/usage.md) describes both in detail.
 
 ## Documentation
 
-- [Usage](docs/usage.md): creating, updating, and editing standards, making existing code easier to read, the settings the skill asks about, and how the skill stays current.
+- [Usage](docs/usage.md): creating, updating, and editing standards, making existing code easier to read, keeping a TODO list, the settings the skill asks about, and how the skill stays current.
 - [Generated files](docs/generated-files.md): the files the skill writes and what each one holds.
 - [Toolchain profiles](docs/toolchain-profiles.md): the bundled formatter, linter, type checker, and test framework setups.
 - [Design principles](docs/design-principles.md): why the standards are structured the way they are.

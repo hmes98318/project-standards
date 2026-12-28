@@ -36,17 +36,18 @@ codex plugin add project-standards@project-standards
 Use project-standards SKILL to create or update the development standards for this repository.
 ```
 
-套件中另有 `space-code` Skill，整理指定範圍內的緊湊程式碼，提高程式碼可讀性，不改變程式碼的行為。它只在你以名稱呼叫時才會執行：
+### 選用的 Skill
 
-```text
-/space-code src/
-```
+這些 Skill 只在你以名稱呼叫時才會執行。在 Codex 中，把 `/` 換成 `$`。
 
-在 Codex 中以 `$space-code src/` 提及。沒有指定範圍時，Skill 會先詢問。
+- `/space-code`：整理指定範圍內的緊湊程式碼，提高程式碼可讀性，不改變程式碼原本的行為。
+- `/todo-list`：用 `TODO.md` 依開發順序整理專案的待辦事項。
+
+詳細說明請見 [Usage](usage.md)。
 
 ## 文件
 
-- [Usage](usage.md)：建立、更新與編輯標準、提高既有程式碼的可讀性、Skill 會詢問的設定，以及 Skill 如何保持最新。
+- [Usage](usage.md)：建立、更新與編輯標準、提高既有程式碼的可讀性、管理待辦清單、Skill 會詢問的設定，以及 Skill 如何保持最新。
 - [Generated files](generated-files.md)：Skill 產生的檔案與各檔案的內容。
 - [Toolchain profiles](toolchain-profiles.md)：內建的 formatter、linter、type checker 與測試框架設定。
 - [Design principles](design-principles.md)：標準為何以這種方式組織。
